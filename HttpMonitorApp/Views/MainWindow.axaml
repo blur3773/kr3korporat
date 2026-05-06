@@ -1,0 +1,146 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:HttpMonitorApp.ViewModels"
+        xmlns:models="using:HttpMonitorApp.Models"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        x:Class="HttpMonitorApp.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        x:CompileBindings="False"
+        Width="1500"
+        Height="920"
+        MinWidth="1200"
+        MinHeight="760"
+        Foreground="#1F2937"
+        Icon="/Assets/avalonia-logo.ico"
+        Title="Мониторинг HTTP-запросов (Avalonia)">
+
+    <Grid RowDefinitions="Auto,*" Margin="12" RowSpacing="12">
+        <Border Grid.Row="0" Padding="12" CornerRadius="10" Background="#EEF3FF">
+            <Grid ColumnDefinitions="Auto,110,Auto,Auto,Auto,220,Auto,220,*" ColumnSpacing="10" VerticalAlignment="Center">
+                <TextBlock Grid.Column="0" Text="Порт сервера:" VerticalAlignment="Center" FontWeight="SemiBold"/>
+                <NumericUpDown Grid.Column="1" Minimum="1" Maximum="65535" Value="{Binding ServerPort}"/>
+
+                <Button Grid.Column="2" Content="Запустить сервер" Command="{Binding StartServerCommand}"/>
+                <Button Grid.Column="3" Content="Остановить сервер" Command="{Binding StopServerCommand}"/>
+
+                <TextBlock Grid.Column="4" Text="Фильтр метода:" VerticalAlignment="Center"/>
+                <ComboBox Grid.Column="5" ItemsSource="{Binding MethodFilters}" SelectedItem="{Binding SelectedMethodFilter}"/>
+
+                <TextBlock Grid.Column="6" Text="Фильтр статуса:" VerticalAlignment="Center"/>
+                <ComboBox Grid.Column="7" ItemsSource="{Binding StatusFilters}" SelectedItem="{Binding SelectedStatusFilter}"/>
+
+                <TextBlock Grid.Column="8" Text="{Binding ServerStatusText}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="1" ColumnDefinitions="2*,3*" ColumnSpacing="12">
+            <Grid Grid.Column="0" RowDefinitions="Auto,Auto,*" RowSpacing="12">
+                <Border Padding="10" CornerRadius="10" Background="#F7F9FC">
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="HTTP-клиент" FontSize="17" FontWeight="SemiBold"/>
+                        <Grid ColumnDefinitions="Auto,*,Auto,160" ColumnSpacing="8" RowDefinitions="Auto,Auto,Auto">
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="URL:" VerticalAlignment="Center"/>
+                            <TextBox Grid.Row="0" Grid.Column="1" Grid.ColumnSpan="3" Text="{Binding ClientUrl}" Watermark="https://..."/>
+
+                            <TextBlock Grid.Row="1" Grid.Column="0" Text="Метод:" VerticalAlignment="Center"/>
+                            <ComboBox Grid.Row="1" Grid.Column="1" Width="140" ItemsSource="{Binding ClientMethodOptions}" SelectedItem="{Binding SelectedClientMethod}"/>
+                            <Button Grid.Row="1" Grid.Column="3" Content="Отправить запрос" Command="{Binding SendRequestCommand}"/>
+
+                            <TextBlock Grid.Row="2" Grid.Column="0" Text="JSON body:" VerticalAlignment="Top"/>
+                            <TextBox Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="3"
+                                     Text="{Binding ClientRequestBody}"
+                                     AcceptsReturn="True"
+                                     Height="110"
+                                     TextWrapping="Wrap"
+                                     FontFamily="Consolas"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Row="1" Padding="10" CornerRadius="10" Background="#F7F9FC">
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="Ответ клиента" FontSize="16" FontWeight="SemiBold"/>
+                        <TextBox Text="{Binding ClientResponse}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" Height="220" FontFamily="Consolas"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Row="2" Padding="10" CornerRadius="10" Background="#F7F9FC">
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="Текстовый лог (последние записи)" FontSize="16" FontWeight="SemiBold"/>
+                        <TextBox Text="{Binding LogText}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="NoWrap" FontFamily="Consolas"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <Grid Grid.Column="1" RowDefinitions="Auto,Auto,*" RowSpacing="12">
+                <Border Padding="10" CornerRadius="10" Background="#F7F9FC">
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="Статистика сервера" FontSize="17" FontWeight="SemiBold"/>
+                        <Grid ColumnDefinitions="220,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="8" RowSpacing="4">
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="Всего запросов:" FontWeight="SemiBold"/>
+                            <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding TotalRequests}"/>
+
+                            <TextBlock Grid.Row="1" Grid.Column="0" Text="GET запросов:" FontWeight="SemiBold"/>
+                            <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding GetRequests}"/>
+
+                            <TextBlock Grid.Row="2" Grid.Column="0" Text="POST запросов:" FontWeight="SemiBold"/>
+                            <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding PostRequests}"/>
+
+                            <TextBlock Grid.Row="3" Grid.Column="0" Text="Среднее время обработки:" FontWeight="SemiBold"/>
+                            <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding AverageProcessingMs, StringFormat={}{0:F2} ms}"/>
+
+                            <TextBlock Grid.Row="4" Grid.Column="0" Text="Время работы:" FontWeight="SemiBold"/>
+                            <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding UptimeText}"/>
+
+                            <TextBlock Grid.Row="5" Grid.Column="0" Text="Файл логов:" FontWeight="SemiBold"/>
+                            <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding LogFilePath}" TextWrapping="Wrap"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <Grid Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="12">
+                    <Border Grid.Column="0" Padding="10" CornerRadius="10" Background="#F7F9FC">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="График нагрузки (по минутам)" FontWeight="SemiBold"/>
+                            <Border Width="360" Height="140" BorderBrush="#C5D2EA" BorderThickness="1" CornerRadius="6" Background="White">
+                                <Canvas Width="360" Height="140">
+                                    <Polyline Points="{Binding MinutePoints}" Stroke="#2F6FED" StrokeThickness="2"/>
+                                </Canvas>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Grid.Column="1" Padding="10" CornerRadius="10" Background="#F7F9FC">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="График нагрузки (по часам)" FontWeight="SemiBold"/>
+                            <Border Width="360" Height="140" BorderBrush="#C5D2EA" BorderThickness="1" CornerRadius="6" Background="White">
+                                <Canvas Width="360" Height="140">
+                                    <Polyline Points="{Binding HourPoints}" Stroke="#35A56A" StrokeThickness="2"/>
+                                </Canvas>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <Border Grid.Row="2" Padding="10" CornerRadius="10" Background="#F7F9FC">
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="Логи запросов и ответов (с фильтрами)" FontSize="16" FontWeight="SemiBold"/>
+                        <DataGrid ItemsSource="{Binding FilteredLogs}" AutoGenerateColumns="False" IsReadOnly="True" Height="420" RowHeight="30">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Время" Width="130" Binding="{Binding Timestamp}"/>
+                                <DataGridTextColumn Header="Источник" Width="90" Binding="{Binding Source}"/>
+                                <DataGridTextColumn Header="Метод" Width="70" Binding="{Binding Method}"/>
+                                <DataGridTextColumn Header="URL" Width="260" Binding="{Binding Url}"/>
+                                <DataGridTextColumn Header="Статус" Width="70" Binding="{Binding StatusCode}"/>
+                                <DataGridTextColumn Header="Класс" Width="70" Binding="{Binding StatusClass}"/>
+                                <DataGridTextColumn Header="Время (мс)" Width="90" Binding="{Binding ProcessingMs}"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Grid>
+    </Grid>
+</Window>

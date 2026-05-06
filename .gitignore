@@ -1,0 +1,23 @@
+# Build artifacts
+**/bin/
+**/obj/
+
+# User-specific files
+*.user
+*.suo
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+
+# IDE folders
+.vs/
+.idea/
+.vscode/
+
+# OS files
+.DS_Store
+
+# Logs
+*.log
+logs.txt
